@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PFAS Tap Water Map — search EPA test results by ZIP code</title>
+<meta name="description" content="Search the EPA's first nationwide PFAS drinking-water testing results (UCMR 5, 2023–2025) by ZIP code or water utility. See which PFAS were detected, at what levels, and how they compare to EPA limits.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>What&rsquo;s in your tap water?</h1>
+    <p class="sub">In the first nationwide testing program of its kind, the EPA required
+    water utilities across the country to test for 29 PFAS &ldquo;forever chemicals&rdquo;
+    between 2023 and 2025. Search your ZIP code or utility name to see what was found in
+    your water system.</p>
+    <div class="stats" id="stats" hidden>
+      <div class="stat"><span class="stat-n" id="stat-total"></span><span class="stat-l">water systems tested</span></div>
+      <div class="stat"><span class="stat-n" id="stat-det"></span><span class="stat-l">had PFAS detections</span></div>
+      <div class="stat"><span class="stat-n stat-crit" id="stat-exceed"></span><span class="stat-l">at or above an EPA limit</span></div>
+    </div>
+  </header>
+
+  <section class="search-block">
+    <label class="search-label" for="q">Find your water system</label>
+    <div class="search-row">
+      <input id="q" type="search" inputmode="search" autocomplete="postal-code"
+             placeholder="ZIP code or utility name&hellip;" aria-label="Search by ZIP code or water utility name">
+    </div>
+    <div id="results" class="results" role="listbox" aria-label="Matching water systems"></div>
+    <div id="card"></div>
+  </section>
+
+  <section class="map-block">
+    <h2>Every tested system, on one map</h2>
+    <p class="map-note">Each dot is one public water system, placed at the center of the
+    ZIP codes it serves. Tap a dot for its results.</p>
+    <label class="filter-row"><input type="checkbox" id="only-exceed">
+      <span>Show only systems at or above an EPA limit</span></label>
+    <div id="map" aria-label="Map of PFAS test results by water system"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section class="prose">
+    <h2>How to read your results</h2>
+    <p>Levels are shown in <strong>parts per trillion (ppt)</strong> — one ppt is roughly
+    one drop of water in 20 Olympic swimming pools. That sounds vanishingly small, but PFAS
+    are linked to health effects at very low doses, which is why EPA limits are set in
+    single digits.</p>
+    <p>In April 2024, the EPA set the first legally enforceable limits for PFAS in drinking
+    water: <strong>4 ppt for PFOA and PFOS</strong>, 10 ppt for PFHxS, PFNA, and GenX
+    (HFPO&#8209;DA), plus a combined &ldquo;hazard index&rdquo; for mixtures. Utilities have
+    until 2029&ndash;2031 to comply, so a system above a limit today is not breaking the law
+    — but it is above the level the EPA has said is safe to drink long-term.</p>
+    <p class="note"><strong>Worth knowing:</strong> in May 2026 the EPA proposed keeping the
+    PFOA and PFOS limits but <em>rescinding</em> the limits for PFHxS, PFNA, GenX, and the
+    hazard index. That proposal isn&rsquo;t final. This map compares results to the limits
+    as they were adopted in 2024.</p>
+    <p>One quirk of the testing: for PFOA and PFOS, the lowest level labs were required to
+    report (4 ppt) is <em>the same as</em> the EPA limit. So any reported detection of PFOA
+    or PFOS is automatically at or above the limit — and levels just below 4 ppt were
+    recorded as &ldquo;not detected.&rdquo;</p>
+
+    <h2>If your ZIP code isn&rsquo;t here</h2>
+    <p>The EPA required testing from every system serving more than 3,300 people, plus a
+    sample of smaller ones — together covering the water of roughly 95% of Americans on
+    public water. If nothing comes up for your ZIP, you&rsquo;re most likely on a small
+    system that wasn&rsquo;t required to test, or on a private well (which are never tested
+    by the government — testing is up to the homeowner). Try a neighboring ZIP, or search
+    your utility&rsquo;s name from your water bill.</p>
+
+    <h2>What you can do</h2>
+    <p>If your system shows PFAS, you don&rsquo;t need to panic — but filtering your
+    drinking water is a reasonable step. Look for filters certified to reduce PFAS:
+    <strong>NSF/ANSI 53</strong> (carbon filters) or <strong>NSF/ANSI 58</strong> (reverse
+    osmosis). A standard fridge filter or basic pitcher usually isn&rsquo;t certified for
+    PFAS, so check the label. Boiling does nothing — it only concentrates PFAS.</p>
+
+    <h2>About this data</h2>
+    <p>Results come from the EPA&rsquo;s Fifth Unregulated Contaminant Monitoring Rule
+    (UCMR&nbsp;5), the first mandatory nationwide PFAS testing of public water systems.
+    Samples were collected 2023&ndash;2025 where treated water enters the distribution
+    system. This map uses the EPA&rsquo;s January 2026 data release (~95% of expected
+    results; the final release is due fall 2026). The <strong>highest level</strong> across
+    a system&rsquo;s samples is shown, alongside how often each chemical was detected —
+    a single high result may reflect one well or treatment plant rather than the whole
+    system, and levels at your tap can differ. Some systems have installed treatment since
+    their samples were taken.</p>
+    <p class="sources">Sources:
+      <a href="https://www.epa.gov/dwucmr/occurrence-data-unregulated-contaminant-monitoring-rule">EPA UCMR occurrence data</a> ·
+      <a href="https://www.epa.gov/sdwa/and-polyfluoroalkyl-substances-pfas">EPA PFAS drinking water rule</a> ·
+      <a href="https://www.epa.gov/sdwa/proposed-pfas-rescission-rule">EPA 2026 proposed rescission</a> ·
+      ZIP locations from the U.S. Census Bureau gazetteer.
+    </p>
+    <p class="sources">This is an independent educational tool, not a compliance
+    determination. Data processing notes and code available on request.</p>
+  </section>
+
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="app.js"></script>
+</body>
+</html>
